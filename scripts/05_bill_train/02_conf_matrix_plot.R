@@ -18,13 +18,15 @@ library(reshape2)
 library(scales)
 
 # Load test data predictions and test data y (above)
-cm <- read.csv("tabs/topic_model/test_confusion_matrix_major.csv")[,2:21]
-cm <- cm/rowSums(cm)
-rownames(cm) <- as.numeric(gsub("X", "", colnames(cm)))
-
-# Forget about 99
-cm <- cm[1:19,1:19]
-
+read_matrix <- function(path) {
+  cm <- as.matrix(read.csv(path, row.names=1, check.names=FALSE))
+  stopifnot(!anyDuplicated(colnames(cm)), setequal(rownames(cm), colnames(cm)),
+            all(rowSums(cm) > 0))
+  cm[, rownames(cm), drop=FALSE] / rowSums(cm)
+}
+cm <- read_matrix("tabs/topic_model/test_confusion_matrix_major.csv")
+keep <- rownames(cm) != "99"
+cm <- as.data.frame(cm[keep, keep])
 # Get row and colnames
 topic     <- read.csv("data/cong_bills/topic_code.csv")
 majtopic  <- subset(topic, major_dummy==1)
@@ -40,7 +42,7 @@ ggplot(out2, aes(topic, pred)) +
 geom_tile(aes(fill = value), colour = "#dddddd") + 
 scale_fill_gradient(low = "white", high = "steelblue") + 
 theme_minimal() + 
-labs(x="",y="")+ 
+labs(x="Actual topic",y="Predicted topic")+
 theme(axis.text.x = element_blank(),
       axis.text.y = element_text(size=8),  
       title = element_text(size=12),
@@ -59,16 +61,13 @@ ggsave("figs/conf_matrix_topic.pdf")
 # Minor Topics
 
 # Load test data predictions and test data y (above)
-cm <- read.csv("tabs/topic_model/test_confusion_matrix_topic_1.csv")
-#paste0("X", cm[,1])[paste0("X", cm[,1]) %in% names(cm)]
-cm <- cm[,paste0("X", cm[,1])[paste0("X", cm[,1]) %in% names(cm)]]
-cm <- cm/rowSums(cm)
-cm <- data.frame(a = as.factor(rep(1, 90)), cm = diag(as.matrix(cm))) # this is a hack but correct
+cm <- read_matrix("tabs/topic_model/test_confusion_matrix_topic_1.csv")
+cm <- data.frame(a=factor(1), cm=diag(cm))
 
 ggplot(cm, aes(x = a, y =cm)) + 
 geom_boxplot() + 
 theme_minimal() + 
-labs(x=NULL,y="Accuracy")+ 
+labs(x=NULL,y="Recall within topic")+
 theme(axis.text.x = element_blank(),
       axis.text.y = element_text(size=8),  
       title = element_text(size=12),

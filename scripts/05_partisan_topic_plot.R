@@ -5,61 +5,29 @@ Plot over time also (for fun)
 
 "
 
-# Set dir
-ifelse(grepl("aguess", getwd()), setwd("/Users/aguess/Dropbox/"), setwd(basedir))
-setwd("issue_ideology")
-
-
-# Load data
-# Get predicted topic + date 
-cong_107_pred  <- read.csv("tabs/pol_pred/congress_107_predict_major_label.csv")
-cong_108_pred  <- read.csv("tabs/pol_pred/congress_108_predict_major_label.csv")
-cong_109_pred  <- read.csv("tabs/pol_pred/congress_109_predict_major_label.csv")
-cong_110_pred  <- read.csv("tabs/pol_pred/congress_110_predict_major_label.csv")
-cong_111_pred  <- read.csv("tabs/pol_pred/congress_111_predict_major_label.csv")
-cong_112_pred  <- read.csv("tabs/pol_pred/congress_112_predict_major_label.csv")
-
-# Stack it all
-pol_pred <-  rbind(cbind(cong_107_pred, cong=107), cbind(cong_108_pred, cong=108), cbind(cong_109_pred, cong=109), 
-                cbind(cong_110_pred, cong=110), cbind(cong_111_pred, cong=111), cbind(cong_112_pred, cong=112))
-pol_pred <- subset(pol_pred, !is.na(party) & party!='328')
-
-# Plot
-# Load libs
-library(readr)
+# Run from the repository root.
+source("scripts/agenda_weights.R")
 library(tidyr)
-library(caret)
-library(dplyr)
+library(readr)
 
-# Read in topic code
+read_speech <- function(cong) {
+  path <- sprintf("tabs/pol_pred/congress_%s_predict_major_label.csv", cong)
+  input <- if (file.exists(path)) path else unz(paste0(path, ".zip"), basename(path))
+  rows <- read.csv(input, colClasses=c(text="NULL"))
+  rows <- subset(rows, party %in% c(100, 200))
+  stopifnot(all(rows$cong_number == cong))
+  rows[c("cong_number", "party", "topic")]
+}
+pol_pred <- do.call(rbind, lapply(107:112, read_speech))
+# Use whole Congresses, with 2007-08 in the earlier period.
+period <- ifelse(pol_pred$cong_number >= 111, "Obama", "Bush")
+weights <- party_weights(period, pol_pred$party, pol_pred$topic)
+pt_pcw <- as.data.frame(as.table(weights), stringsAsFactors=FALSE)
+names(pt_pcw) <- c("obama", "topic", "rep_share")
+pt_pcw$dem_share <- 1 - pt_pcw$rep_share
 pol_topic <- read_csv("data/cong_bills/topic_code.csv")
-pol_pred$majt <- pol_topic$topic[match(pol_pred$topic, pol_topic$code)]
-pol_pred$obama <- ifelse(pol_pred$cong > 109, "Obama", "Bush")
-
-# Proportion of speech by Democrats in each congress --- to account for differences in ns of the party
-pt <- 
-pol_pred[, c("party", "cong", "obama")] %>%
-group_by(cong) %>% 
-mutate(n = mean(party==100), obama=obama)
-
-# Total speech on a topic by a party
-pt_p <- 
-pol_pred[, c("party", "obama", "majt")] %>%
-group_by(obama, party, majt) %>% 
-summarise (n = n())
-
-# Normalize
-p_b <- sum(pt_p[pt_p$party=="100" & pt_p$obama=="Obama","n"])/sum(pt_p[pt_p$party=="200" & pt_p$obama=="Obama","n"])
-p_o <- sum(pt_p[pt_p$party=="100" & pt_p$obama=="Obama","n"])/sum(pt_p[pt_p$party=="200" & pt_p$obama=="Obama","n"])
-
-pt_p$n <- ifelse(pt_p$party=="100" & pt_p$obama=="Obama", pt_p$n/p_o, ifelse(pt_p$party=="100" & pt_p$obama=="Bush", pt_p$n/p_b, pt_p$n))
-
-# Long to wide
-pt_pcw <- spread(pt_p, party, n)
-
-# Share of all R/D speech
-pt_pcw$dem_share <- pt_pcw$"100"/rowSums(cbind(pt_pcw$"100", pt_pcw$"200"))
-pt_pcw$rep_share <- pt_pcw$"200"/rowSums(cbind(pt_pcw$"100", pt_pcw$"200"))
+pt_pcw$majt <- pol_topic$topic[match(pt_pcw$topic, pol_topic$code)]
+stopifnot(!anyNA(pt_pcw$majt))
 
 # Wide to long 
 pt_l <- gather(pt_pcw, party, value=share, dem_share, rep_share)
@@ -71,7 +39,8 @@ library(scales)
 library(ggplot2)
 
 pt_l <- subset(pt_l, !is.na(pt_l$share) & pt_l$majt!='Other, Miscellaneous, and Human Interest')
-pt_l$majt <- factor(pt_l$majt, levels=pt_l$majt[order(pt_l[pt_l$party=="D" & pt_l$obama=="Bush",]$share)])
+ordering <- subset(pt_l, party=="D" & obama=="Bush")
+pt_l$majt <- factor(pt_l$majt, levels=union(ordering$majt[order(ordering$share)], pt_l$majt))
 
 # Plot
 ggplot(pt_l, aes(x=majt, y=share, fill=party)) +
