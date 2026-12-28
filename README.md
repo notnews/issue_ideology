@@ -36,8 +36,10 @@ bills before interpreting generalization.
 
 The agenda scripts use the Republican share of the two parties' topic
 frequencies, each measured relative to that party's own volume. Script 11
-averages these weights over records within a show or channel and Congress,
-then equally over observed Congresses. It requires the historical minor-topic
+averages these weights over records within a show and Congress, then equally
+over observed Congresses. The channel boxplot uses one score per show within
+each channel, without excluding shows by score. The separate time series pools
+records within each channel and Congress. It requires the historical minor-topic
 files `tabs/pol_pred/pol_topic_pred_notext.csv` and
 `tabs/media_pred/media_topic_pred.csv`. The three channel files with major
 topic scores cannot replace those inputs. The saved show figure predates the

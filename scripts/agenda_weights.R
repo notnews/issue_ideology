@@ -14,7 +14,7 @@ party_weights <- function(period, party, topic) {
 }
 
 agenda_score <- function(media, outlet, weights) {
-  stopifnot(!anyNA(media[[outlet]]))
+  stopifnot(!anyNA(media[outlet]))
   i <- match(media$cong, rownames(weights))
   j <- match(media$min, colnames(weights))
   score <- weights[cbind(i, j)]

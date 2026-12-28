@@ -33,19 +33,23 @@ media_pred$cong[media_pred$year > 2008 & media_pred$year < 2011] <- "111"
 media_pred$cong[media_pred$year > 2010 & media_pred$year < 2013] <- "112"
 
 med_pred3 <- media_pred
-med_pred3$show_reg[grep("WOLF|Situation|SITUA", med_pred3$show_reg)] <- "Wolf Blitzer"
-med_pred3$show_reg[grep("MADD|Maddow", med_pred3$show_reg)] <- "Rachel Maddow"
-med_pred3$show_reg[grep("BEC|Bec", med_pred3$show_reg)] <- "Glenn Beck"
-med_pred3$show_reg[grep("HANN|Hann", med_pred3$show_reg)] <- "Hannity"
-med_pred3$show_reg[grep("Greta|GRETA", med_pred3$show_reg)] <- "Greta Van Susteren"
-med_pred3$show_reg[grep("Keith|KEITH|COUNTDOWN", med_pred3$show_reg)] <- "Countdown Keith Olbermann"
-med_pred3$show_reg[grep("OReilly|OREI", med_pred3$show_reg)] <- "O'Reilly Factor"
-med_pred3$show_reg[grep("COOPER|Coop", med_pred3$show_reg)] <- "Anderson Cooper"
-med_pred3$show_reg[grep("MATTH|Matt|HARD", med_pred3$show_reg)] <- "Chris Matthews"
-med_pred3$show_reg[grep("ED S|Ed S", med_pred3$show_reg)] <- "Ed Show"
-med_pred3$show_reg[grep("Hayes|HAYES", med_pred3$show_reg)] <- "Up W/Chris Hayes"
-med_pred3$show_reg[grep("Shep|SHEP", med_pred3$show_reg)] <- "Studio B Shepard Smith"
-med_pred3$show_reg[grep("Lou|LOU", med_pred3$show_reg)] <- "Lou Dobbs"
+normalize_show <- function(show) {
+  show[grep("WOLF|Situation|SITUA", show)] <- "Wolf Blitzer"
+  show[grep("MADD|Maddow", show)] <- "Rachel Maddow"
+  show[grep("BEC|Bec", show)] <- "Glenn Beck"
+  show[grep("HANN|Hann", show)] <- "Hannity"
+  show[grep("Greta|GRETA", show)] <- "Greta Van Susteren"
+  show[grep("Keith|KEITH|COUNTDOWN", show)] <- "Countdown Keith Olbermann"
+  show[grep("OReilly|OREI", show)] <- "O'Reilly Factor"
+  show[grep("COOPER|Coop", show)] <- "Anderson Cooper"
+  show[grep("MATTH|Matt|HARD", show)] <- "Chris Matthews"
+  show[grep("ED S|Ed S|THEEDSHOW", show)] <- "Ed Show"
+  show[grep("Hayes|HAYES", show)] <- "Up W/Chris Hayes"
+  show[grep("Shep|SHEP", show)] <- "Studio B Shepard Smith"
+  show[grep("Lou|LOU", show)] <- "Lou Dobbs"
+  show
+}
+med_pred3$show_reg <- normalize_show(med_pred3$show_reg)
 
 pp1 <- agenda_score(med_pred3, "show_reg", weights)
 
@@ -109,10 +113,12 @@ media_pred$cong[media_pred$year > 2008 & media_pred$year < 2011] <- "111"
 media_pred$cong[media_pred$year > 2010 & media_pred$year < 2013] <- "112"
 
 pp1 <- agenda_score(media_pred, "channel_reg", weights)
-pp4 <- aggregate(means ~ channel_reg, pp1, mean)
+media_pred$show_reg <- normalize_show(media_pred$show_reg)
+by_show <- agenda_score(media_pred, c("channel_reg", "show_reg"), weights)
+pp4 <- aggregate(means ~ channel_reg + show_reg, by_show, mean)
 
 ggplot(pp4, aes(channel_reg, means)) +
-geom_point() +
+geom_boxplot() +
 coord_flip() + 
 theme_minimal() +
 labs(y="Extent of Republican Slant of Agenda",x=NULL) +

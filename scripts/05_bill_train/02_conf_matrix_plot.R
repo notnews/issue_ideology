@@ -8,10 +8,7 @@ Plot Confidence Matrix
 
 "
 
-# Set dir
-ifelse(grepl("aguess", getwd()), setwd("/Users/aguess/Dropbox/"), setwd(basedir))
-setwd("issue_ideology")
-
+# Run from the repository root.
 # Load libs
 library(ggplot2)
 library(reshape2)
