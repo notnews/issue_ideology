@@ -38,8 +38,9 @@ res$topic_lab[seq(2,nrow(res), 2)] <- ""
 # Seems like party labels flipped
 res$party <- ifelse(res$party=="rep", "D", "R")
 
+colnames(res)[match(c("topic_lab", "party", "term"), names(res))] <- c("Topic", "Party", "Term")
 print(
-	  xtable(res[,c("topic_lab", "party", "term")], 
+	  xtable(res[,c("Topic", "Party", "Term")],
 	  	caption="Top 20 Partisan Predictors of Each Major Topic", 
 	  	align= c("pl{0.025\\textwidth}",  "p{0.1\\textwidth}", "p{0.025\\textwidth}", "p{0.75\\textwidth}"), label="tab:top20_slant"), 
 		include.rownames = FALSE,

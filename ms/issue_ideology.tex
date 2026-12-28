@@ -5,14 +5,7 @@
 \usepackage[usenames,dvipsnames,svgnames,table]{xcolor}
 \definecolor{dark-red}{rgb}{0.75,0.10,0.10} 
 \usepackage[margin=1in]{geometry}
-\usepackage[linkcolor=dark-red,
-colorlinks=true,
-urlcolor=blue,
-pdfstartview={XYZ null null 1.00},
-pdfpagemode=UseNone,
-citecolor={dark-red},
-pdftitle={Agenda Bias}]{hyperref}
-
+\usepackage{footmisc}
 \usepackage[resetlabels,labeled]{multibib}
 \newcites{SI}{SI References}
 \usepackage{natbib}
@@ -44,7 +37,6 @@ pdftitle={Agenda Bias}]{hyperref}
 \usepackage{chngcntr}
 
 %This section double-spaces & makes footnotes the same size as normal text.
-\usepackage{footmisc}
 \setlength{\footnotesep}{\baselineskip}
 \makeatother
 \renewcommand{\footnotelayout}{\normalsize \doublespacing}
@@ -71,6 +63,14 @@ pdftitle={Agenda Bias}]{hyperref}
 \providecommand\phantomcaption{\caption@refstepcounter\@captype}
 \makeatother
 
+\usepackage[linkcolor=dark-red,
+colorlinks=true,
+urlcolor=blue,
+pdfstartview={XYZ null null 1.00},
+pdfpagemode=UseNone,
+citecolor={dark-red},
+pdftitle={Agenda Bias}]{hyperref}
+
 \title{Measuring Agendas, and Positions on Agendas}
 
 \author{Gaurav Sood \and Andy Guess\thanks{Andy can be reached at \href{mailto:guess@nyu.edu}{\texttt{guess@nyu.edu}}}\vspace{.5cm}}
@@ -91,13 +91,13 @@ setwd(basedir)
 \end{comment}
 
 \begin{abstract}
-\noindent Variation in agendas and positions on agendas are independently important. The former explains the kinds of issues people think are important, and the latter potentially explains people's positions on the issues. In this paper, we estimate variation on both these dimensions. To do this, we first estimate a supervised topic model using the bill labels from the Policy Agendas Project. Then within each of the topics, we estimate a model of slant using congressional speech as training data. Using this method, we scale 255 news programs across 50 television channels using original, and closed captions transcripts from these shows. We find large systematic variation in broad agendas of news media, and positions on those agendas.  
+\noindent Variation in agendas and positions on agendas are independently important. The former explains the kinds of issues people think are important, and the latter potentially explains people's positions on the issues. In this paper, we estimate variation on both these dimensions. To do this, we first estimate a supervised topic model using the bill labels from the Policy Agendas Project. Then within each of the topics, we estimate a model of slant using congressional speech as training data. We apply this method to transcripts and closed captions from selected news programs. We find large systematic variation in broad agendas of news media, and positions on those agendas.
 \end{abstract}
 
 \textbf{Keywords}: Media bias, ideology, supervised topic models, agenda bias
 
 \clearpage
-\doublespace
+\doublespacing
 Media are our `window to the world.' What the media cover, and how they cover it, affects what we know about the world \citep{jerit2006citizens}, influences which issues we think are important \citep{mccombs1972agenda, behr1985, iyengar1993news}, and shapes how we think about those issues \citep[for e.g.][]{iyengar1990framing, iyengar1996framing}. For instance, exogenous shocks to the amount of news coverage of disasters affect how much money is donated to disaster victims \citep{eisensee2007news}. By the same token, who people think is responsible for crime depends on whether the media frames the issue episodically or thematically \citep{iyengar1989citizens}. Suffice to say that both, what issues are covered in the news, and how they are covered matters.
 
 Recent changes in news media---transition from mass media to new media---and the public, notably greater partisan animus \citep{iyengar2012affect}, have raised worries about a particular kind of media bias---partisan bias. In the past decade, numerous studies have estimated partisan bias in the media using two broad strategies. Some scholars have estimated ideology of the media as a function of shared phrases used by the media and the members of congress, using extant measures of politicians' ideology to impute scores for the media \citep[see, for e.g.,][]{groseclose2005, gentzkow2010}. Other set of scholars have exploited differences in audiences of various media outlets, using a structural model of consumption behavior to identify ideological location of news sources \citep[see, for e.g.,][]{barbera2014follow, gentzkow2011}. 
@@ -136,38 +136,38 @@ In all, there exist good reasons to think both of the points are true---that med
 
 Our first goal is to estimate the political agenda of the news media. In particular, we want to classify the topical content of transcripts of television news shows, and articles from variety of online news outlets. To do so, we start by training a supervised topic model based on bill labels produced by the Policy Agendas Project (PAP) \citep{baumgartner2003policy}. To accomplish this, we download the entire corpora of nearly 27,000 congressional bills and PAP's labels and other miscellanea for these bills. PAP labels congressional bills as belonging to one of 20 major issue areas, ranging from Macroeconomics to Immigration to Environment to Defense. Each of these major issue areas are further sub-divided into sub-topics. (See ~\ref{si2} for all the subtopic labels per topic.) For instance, Macroeconomics is further subdivided into Inflation, Prices, and Interest Rates, Unemployment Rate, National Budget and Debt, etc. These sub-topics are informative, especially with regards to partisanship---for instance, Republicans are liable to speak more about budget deficits than Democrats, even though they may be no less interested in talking about Macroeconomics more generally --- but to get a better sense of coverage of broad agendas, we start by estimating a model of how major topic areas relate to the text of the bills. The coherence of the topics in PAP labels is not particularly high. For instance, the topic `Law, Crime, and Family Issues' spans from organized crime to child support.  So, we also learn a model of 90 selected (with enough support) minor topic labels.
 
-To estimate the model of how topic areas relate to text, we start with the standard text preprocessing stems of lemmatizing, removing `stop words', and punctuation, losing all words less than 2 characters long, and converting all the words to lower case. We further assume a 1-, 2- Markov model of language, storing just frequency of bigrams and trigrams and removing order information. Since we plan to use the data to predict ideology of the news data, we take an additional step of removing bi- and tri-grams that either don't exist in our news database or occur than 20,000 times. (See \citet{gentzkow2010} and \citet{MartinYurukoglu2014}, among others who have used similar assumptions in modeling similar text.) Next, we split the data into a test-set (20\%) and a training-set (80\%). On the training set, we use Support Vector Machine (SVM) classifier \citep{guyon2002gene} to model the relationship between classes and phrases. 
+In the bill classification notebooks, we break long bills into chunks of up to 2,500 characters. We select bigrams and trigrams before splitting the chunks into training (80\%) and test (20\%) sets, stratifying by topic. We weight phrases by their frequency in each chunk and their inverse document frequency, estimating the latter separately in the training and test sets. On the training set, we use a support vector machine (SVM) classifier \citep{guyon2002gene} to model the relationship between classes and phrases.
 \begin{align*} 
 & \left\lVert w \right\rVert^2 + C\sum_{i=1}^{m} \xi_i\\
 & \text{   subject to: } y_i(w \cdot x_i + b) \ge 1 - \xi_i, \xi_i \ge 0
 \end{align*}
 
-The out of sample accuracy for the model is approximately 80\%. Figure ~\ref{major_conf} plots the out-of-sample confusion matrix of actual and predicted labels when we predict major topics, and figure ~\ref{minor_conf} the boxplot of accuracy scores for minor topics. \ref{si_top20} shows the top 20 predictors of each of the topics.  
+In the saved test matrices, we correctly classify 18,103 of 22,558 chunks (80.25\%) for major topics and 9,702 of 12,939 (74.98\%) for selected minor topics. Chunks of one bill can occur in both sets, and the weights depend on the other texts in the test set. These figures therefore leave open how well a fixed model classifies new bills or news transcripts. Figure~\ref{major_conf} shows the fraction of chunks in each actual major topic assigned to each predicted topic. We omit category 99 from the display after computing those fractions. Figure~\ref{minor_conf} shows the fraction correctly classified within each of the 90 minor topics. Section~\ref{si_top20} shows the top 20 predictors of each topic.
 
 \begin{figure}[H]
 \centering
-\caption{Out of Sample Confusion Matrix for Major Topics}\label{major_conf}
+\caption{Major Topics by Actual (Horizontal) and Predicted (Vertical) Label}\label{major_conf}
 \includegraphics[width=.75\textwidth]{../figs/conf_matrix_topic.pdf}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\caption{Distribution of Out of Sample Accuracy for Minor Topics}\label{minor_conf}
+\caption{Recall by Minor Topic (Labeled Accuracy in the Plot)}\label{minor_conf}
 \includegraphics[width=.75\textwidth]{../figs/conf_matrix_topic_all.pdf}
 \end{figure}
 
-To estimate the relationship between parties and emphasis on different topical areas, we use three training sets---congressional speech corpora for the 111th and the 112th congress, party manifestos of the two major parties over the past 20 years, and the 100 recent most Facebook wall posts of members of congress (as of October 2015).\footnote{We downloaded the congressional speech data using a \href{https://github.com/soodoku/speech-learn/blob/master/scripts/capitol_speech.py}{python module} that interfaces with the CapitolWords API by the Sunlight Foundation. We accessed manifesto data via the manifestos project \citep{manifesto2015}. For the Facebook data, we relied on R package, \href{https://github.com/pablobarbera/Rfacebook}{RFacebook}, an R Client for the Facebook API.} We preprocessed the data as before. Next, using the model we estimate above, we predict all the congressional corpora. We next calculate the extent to which an average Republican talks more about a topic than an average Democrat by predicting the topics of all the speech and the Facebook wall posts corpora. We synthesize the information as the extent to which Republicans speak about it more often than Democrats. Everything is rescaled from -1 to 1 where -1 is where Republicans speak about it all the time, and Democrats never, 0 reflecting a case where Democrats and Republicans speak about it equally and 1 where only Democrats speak on a topic.
+To estimate the relationship between parties and emphasis on different topical areas, we assembled three sources---congressional speech corpora for the 111th and the 112th congress, party manifestos of the two major parties over the past 20 years, and the 100 recent most Facebook wall posts of members of congress (as of October 2015).\footnote{We downloaded the congressional speech data using a \href{https://github.com/soodoku/speech-learn/blob/master/scripts/capitol_speech.py}{python module} that interfaces with the CapitolWords API by the Sunlight Foundation. We accessed manifesto data via the manifestos project \citep{manifesto2015}. For the Facebook data, we relied on R package, \href{https://github.com/pablobarbera/Rfacebook}{RFacebook}, an R Client for the Facebook API.} We preprocessed the data as before. Next, using the model we estimate above, we predict all the congressional corpora. For each topic, we calculate the fraction of each party's speech devoted to it. We divide the Republican fraction by the sum of the two fractions. A value of zero indicates that only Democrats speak on the topic, one-half that both parties devote the same share of their speech to it, and one that only Republicans speak on it.
 
-Lastly, we predict news data. Our textual news data originates from several sources. And importantly, it focuses on television news, still a major source of political information for most Americans \citep{chaffee1996americans}.\footnote{For more recent data, see \href{http://www.americanpressinstitute.org/publications/reports/survey-research/how-americans-get-news/}{How Americans Get Their News}, a 2014 report by the American Press Institute, and results of the \href{http://www.gallup.com/poll/163412/americans-main-source-news.aspx}{2013 Gallup Survey}.} We acquired broadcast transcripts from Fox News, CNNfn (CNN's now-defunct financial news network), CNN International, and MSNBC from NewsBank, a provider of full-text archives from a range of news sources, from 2000 to 2012. We supplemented this data with text transcripts from the Internet Archive (2009-2012) and the University of California, Los Angeles Closed Caption archive (LACC, 2006--2012) covering shows from CNBC, CNN, Current TV, Fox News, and MSNBC. In total we have data on more than 50 television channels, and 255 shows, e.g. NBC Nightly News, O'Reilly Factor, Countdown, CBS Evening News etc. Finally, we were able to download the text of stories posted to \href{CNN.com}{http://cnn.com} (2000--2014) and \href{MSNBC.com}{http://msnbc.com} (2010--2014) websites. We subset the data to shows with at least 100 transcripts each. And again we preprocess the text data --- stemming, removing stop-words and punctuation etc. as before. The table in the Appendix (see ~\ref{si1}) provides details on the number of transcripts in our combined data by show as well as the date range for each.
+Lastly, we predict news data. Our textual news data originates from several sources. And importantly, it focuses on television news, still a major source of political information for most Americans \citep{chaffee1996americans}.\footnote{For more recent data, see \href{http://www.americanpressinstitute.org/publications/reports/survey-research/how-americans-get-news/}{How Americans Get Their News}, a 2014 report by the American Press Institute, and results of the \href{http://www.gallup.com/poll/163412/americans-main-source-news.aspx}{2013 Gallup Survey}.} We acquired broadcast transcripts from Fox News, CNNfn (CNN's now-defunct financial news network), CNN International, and MSNBC from NewsBank, a provider of full-text archives from a range of news sources, from 2000 to 2012. We supplemented this data with text transcripts from the Internet Archive (2009-2012) and the University of California, Los Angeles Closed Caption archive (LACC, 2006--2012) covering shows from CNBC, CNN, Current TV, Fox News, and MSNBC. In total we have data on more than 50 television channels, and 255 shows, e.g. NBC Nightly News, O'Reilly Factor, Countdown, CBS Evening News etc. Finally, we were able to download the text of stories posted to \href{CNN.com}{http://cnn.com} (2000--2014) and \href{MSNBC.com}{http://msnbc.com} (2010--2014) websites. We subset the data to shows with at least 100 transcripts each. And again we preprocess the text data --- stemming, removing stop-words and punctuation etc. as before. The Appendix (see Section~\ref{si1}) lists dates and counts for 224 shows on five networks.
 
-Our next goal is to predict slant within agendas. For this purpose we use speech data from the 111th and the 112th Congress.\footnote{The time period for our media data is much longer and ideally we want to predict only contemporaneous data to account for changes in cleavages, phrases used to fight the same ideological battles, etc. over time. We plan to do that in the next iteration.} While our eventual aim is to predict slant among all topics, we for now limits ourselves to the salient issue of immigration. Within the congressional speech classified as to be on the topic of immigration, we estimate a model predicting party of the speaker, once again using SVM within Vowpal Wabbit. 
+Our next goal is to predict slant within agendas. For this purpose we use speech data from the 111th and the 112th Congress.\footnote{The time period for our media data is much longer and ideally we want to predict only contemporaneous data to account for changes in cleavages, phrases used to fight the same ideological battles, etc. over time. We plan to do that in the next iteration.} Within a topic, we use congressional speech to predict the party of the speaker.
 
 \section*{Results}
 
 \subsection*{Variation in Agendas}
 If all the media organizations prayed from the same book---current events (and similar biases on what is news worthy) and congressional agenda---we would expect the distribution of topics within media to be broadly the same. On the other hand, if the media organizations exercised discretion in what to cover or had different preferences, we would expect heterogeneity in the frequency with which various topics are covered. To study the question, we looked at the frequency with which various topics are covered in various news channels. We define the quantity of interest as proportion of net coverage devoted to a topic. Alternate definitions---for e.g., total coverage of an issue---are reasonable but sensitive to frequency of news program, etc.\footnote{On television, there is a large opportunity cost for covering a topic. In a medium like newspapers or the Internet, a news media organization can cover multiple issues in depth as space is much less constrained.}
 
-For illustration, we limit ourselves to television channel-level aggregates. For focusing attention on crucial details, we limit ourselves to five topics, chosen mostly for variety and importance---immigration, education and macroeconomics. Figure ~\ref{var_agendas} plots the distribution of the topics across channels. As we can see, there is healthy variation. 
+For illustration, Figure~\ref{over_time} shows coverage of immigration, defense and macroeconomics on CNN, Fox News and MSNBC. The bands are stacked, so the thickness of each band measures a channel's share of coverage devoted to that issue.
 
 However, this healthy variation hides a fair bit of co-variation. Figure ~\ref{over_time} shows topical coverage across channels across time. As we can see, coverage co-varies a bit. In fact, the average across-time correlation in proportion of coverage devoted to an issue across the eight channels is .47. For a noisy series, this is a pretty strong correlation. Average correlation in changes in coverage across issues --- with month as a unit (the optimal unit of time likely varies by issue)---also has a pulse---it is .33. This suggests that switches in focus across time are somewhat systematic, likely a consequence of exogenous factors.
 
@@ -181,7 +181,7 @@ However, this healthy variation hides a fair bit of co-variation. Figure ~\ref{o
 
 Next, we estimate the partisanship of the agendas. But before we present the results, a couple of caveats about interpretation. The current estimates only come from predicting Congressional speech text, which, as we note, is vastly constrained. We plan to discern partisanship of the agendas through `speech' on less constrained media, such as manifestos and Facebook data, in the next iteration of the paper. Second, the Policy Agenda Project major topics are exceedingly crude and we pool over over much meaningful variation.
 
-After adjusting for different numbers of Democrats and Republicans, the data show that the share of Republican speech on an issue doesn't ever exceed or lag the speech by Democrats by more than 15\%. Figure ~\ref{partisan_issue} shows share of Republican (Democrat) speech on topics. There are some expected patterns in the data. Republicans speak more than Democrats on immigration, while Democrats speak more than Republicans on civil rights issues. 
+Figure~\ref{partisan_issue} shows the shares of issue-related speech by party. In the figure, neither party's share is more than 15 percentage points from half. On immigration, for example, the shares are about 62\% and 38\%, a gap of about 24 percentage points. Republicans speak more than Democrats on immigration, while Democrats speak more than Republicans on civil rights issues.
 
 \begin{figure}[H]
 \centering
@@ -192,18 +192,18 @@ After adjusting for different numbers of Democrats and Republicans, the data sho
 \begin{figure}[H]
 \centering
 \caption{Partisanship of Agendas Over Time: Macro-economics}
-\includegraphics[width=.75\textwidth]{../figs/macro_by_obama.pdf}\label{partisan_issue}
+\includegraphics[width=.75\textwidth]{../figs/macro_by_obama.pdf}\label{macro_by_obama}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \caption{Partisanship of Agendas Over Time: Defense}
-\includegraphics[width=.75\textwidth]{../figs/mil_by_obama.pdf}\label{partisan_issue}
+\includegraphics[width=.75\textwidth]{../figs/mil_by_obama.pdf}\label{mil_by_obama}
 \end{figure}
 
 \subsection*{Partisan Agendas}
 
-Next, we scale partisanship of shows by their agendas. Again, before we discuss the results, we would like to issue a couple of caveats about interpretation. Even if a show focuses on a particular issue that advantages a party, it doesn't mean that the reasons the show's editors focused on the issue were partisan. External factors, unrelated to partisanship, may be to blame. For instance, the New York Times may cover poverty more often because it is founded in an urban environment with a high proportion of people suffering from poverty. So any partisan agenda may be accidental. Second, we only estimate bias in topics included in the Policy Agendas Projects. This is not a complete (though likely a large) universe of topics. Figure ~\ref{pagenda} presents distribution of partisanship of shows (extent to which the agenda across the Policy Agendas Topics is Democratic) nested within channels. The overall variation is compressed, partly as a result of choice of crude topics, none of which have an overwhelming partisan slant, and partly because the shows don't focus exclusively on the most partisan topics. Despite these issues, you can see that the median of Fox News is to the right of MSNBC, CNN, and other network channels.  
+Next, we scale partisanship of shows by their agendas. Again, before we discuss the results, we would like to issue a couple of caveats about interpretation. Even if a show focuses on a particular issue that advantages a party, it doesn't mean that the reasons the show's editors focused on the issue were partisan. External factors, unrelated to partisanship, may be to blame. For instance, the New York Times may cover poverty more often because it is founded in an urban environment with a high proportion of people suffering from poverty. So any partisan agenda may be accidental. Second, we only estimate bias in topics included in the Policy Agendas Projects. This is not a complete (though likely a large) universe of topics. Figure~\ref{pagenda} shows the original estimates for selected shows. The scoring script used weights from the 108th Congress for later Congresses and applied weights down rows of shows instead of across topics. Until we recompute these estimates, we cannot use the ordering of shows to compare channels.
 
 \begin{figure}[H]
 \centering
@@ -212,7 +212,7 @@ Next, we scale partisanship of shows by their agendas. Again, before we discuss 
 \end{figure}
 
 \subsection*{Positions within Agendas}
-Lastly, we focus on estimating positions within agendas. For now, we limit ourselves to just one topic---civil rights. As we discuss, we use congressional speech on the topic of immigration as training data. Using a model trained on the congressional data, we impute the partisanship of various television shows on the issue. We cluster the estimates by channel. Figure ~\ref{pcivil} shows the extent to which the slant is Democratic for each show on civil rights. Again Fox News median is to the right but there is a lot of overlap across channels.
+Lastly, we focus on estimating positions within agendas. Figure~\ref{pcivil} shows the estimated slant of selected television shows on civil rights and economics. The shows differ across the two panels.
 
 \begin{figure}[H]
   \begin{subfigure}[t]{0.48\textwidth}
@@ -222,6 +222,7 @@ Lastly, we focus on estimating positions within agendas. For now, we limit ourse
     \begin{subfigure}[t]{0.48\textwidth}
     \includegraphics[width=\textwidth]{../figs/econ_prefs.pdf}
     \end{subfigure}
+\caption{Slant Within Civil Rights and Economics}\label{pcivil}
 \end{figure}
 
 
@@ -249,7 +250,6 @@ Like others, we struggle with how we define a topic. To call something a topic d
 \Large{Supporting Information}
 \end{center}
 
-\nocitesec{*}
 
 \section{Summary of the Media Data}
 \label{si1}
